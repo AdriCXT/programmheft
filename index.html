@@ -10,6 +10,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>♪ Programmheft</title>
+<meta name="description" content="Eine Einladung zum Weihnachtskonzert.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="♪ Programmheft · Weihnachtskonzert">
+<meta property="og:description" content="Eine Einladung zum Weihnachtskonzert. Fünf Sätze, ein Geheimwort.">
+<meta property="og:image" content="https://adricxt.github.io/programmheft/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://adricxt.github.io/programmheft/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2306221f' stroke='%23c4a15a' stroke-width='2'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23e3c98d'%3E%E2%99%AA%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#06221f;--bg2:#0f4a42;--gold:#c4a15a;--gold-l:#e3c98d;--cream:#f3e6c4;--rose:#f2c4d2;--sans:-apple-system,system-ui,"Segoe UI",sans-serif;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
@@ -75,12 +85,17 @@ form.ans input:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(227,20
 .slot{min-width:46px;height:42px;padding:0 8px;border-radius:10px;border:1px dashed rgba(196,161,90,.4);display:grid;place-items:center;font:500 22px var(--serif);color:var(--cream)}
 .slot.on{border-style:solid;border-color:var(--gold);background:rgba(196,161,90,.12);box-shadow:0 0 16px rgba(227,201,141,.18)}
 .slot.new{animation:pop .9s}
+.slot.flip{animation:flip .7s both}
+@keyframes flip{0%{transform:rotateY(90deg);opacity:.2}100%{transform:none;opacity:1}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 
 .word{margin:18px 0 6px;text-align:center;font:500 clamp(34px,10vw,52px)/1.1 var(--serif);color:#f3e2b3;letter-spacing:.04em;text-shadow:0 0 24px rgba(227,201,141,.4);word-break:break-all}
 .word span{display:inline-block;opacity:0;transform:translateY(12px);animation:rise .6s forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.brief{margin:18px 0 20px;padding:20px 20px 14px;border-radius:14px;background:linear-gradient(180deg,#f6ecd2,#eadbb4);color:#2a2414;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:rotate(-.6deg)}
+.brief p{margin:0 0 10px;font-size:19px;line-height:1.45;font-style:italic}
+.brief .gruss{text-align:right;font-style:normal;font-weight:600;margin-top:4px}
 .note{text-align:center;font-style:italic;font-size:17px;opacity:.8;margin-top:16px;line-height:1.4}
 .intro p{text-align:center}
 footer{text-align:center;margin-top:24px}
@@ -98,11 +113,11 @@ footer{text-align:center;margin-top:24px}
   </header>
   <ol class="prog" id="prog"></ol>
   <section class="card" id="card" aria-live="polite"></section>
-  <div class="frags" id="frags"><div class="lbl">Fragmente des Geheimworts</div><div class="slots" id="slots"></div></div>
+  <div class="frags" id="frags"><div class="lbl" id="fraglbl">Gesammelte Töne</div><div class="slots" id="slots"></div></div>
   <footer><button class="link" id="reset" type="button">Von vorn beginnen</button></footer>
 </main>
 <script>
-const DATA = {"iter": 300000, "count": 5, "start": {"titel": "Startfreigabe", "untertitel": "Ouvertüre für Flügel und Funkgerät", "text": ["Bevor im Saal das Licht ausgeht, rollt draußen noch ein Flieger an den Start.", "Ohne Kennung gibt der Turm keine Startfreigabe. Auch dir nicht."], "frage": "Welches Kennzeichen trägt dein Segelflieger?", "platzhalter": "Kennzeichen", "tipp": "Es beginnt mit D, wie bei jedem deutschen Luftfahrzeug. Danach kommt eine Jahreszahl."}, "stages": [{"salt": "lSxG/nB5I9eBW07rmSqLfQ==", "wraps": ["UvYcSIaQ+v1TI3kHCSkSkOgP6hLYrPdB0BA9WhRUr5QECjlynWe7NoXHtg4D4mwF5zV0QFo/LUIfDOvT", "Ax0o3QypmcNh+HAXvR6tIhicJL5UnbKpTb6UaWfUrwTq4CWMsgz3CUAunzR7boHH3wTptfgwwWwZULHi"]}, {"salt": "8PCuyBvAlB1A9VwJb7hK1w==", "wraps": ["X+XQsnNnzGO4rHclKz9QeUGPbJHCvtq46zRlPKkwhp3w2SirRToopSL0JL4WYS/0qJzgeIaO93g7mD/x", "hRQ7Z8Lo41yav0yxl4KUlsU0uQUKC3efXOT+5VL4x19EQQZYIAWDtR4D5UdY0ZVE8u2MF0JKIQhTXfoH", "0nEgZwdBb0nIpDCMV74+k6oEIrxhgFpNI5O2YLc2+SG4GjHdA+6d21mTGaDw+e/3xp280DkzmihP6vm5"]}, {"salt": "pqpwdJWTZQw7SHkE86stgQ==", "wraps": ["B6BkH+fs/B8OFfDjPo5C8p5q40jbGjmq9nU44Cd0+ipRGt4SHVfgn3wrx24wYI9rUGvBEosfwfIIaxqT"]}, {"salt": "M1adKQv/0LiyUVPv0dyiuQ==", "wraps": ["BTAMRbic+a9XerXQPvAU0n9vOZESSrgryG70q7FABR7K4B0YrAZFDNFuVUPr9EzQjj6HyrOJlbunjruT"]}, {"salt": "pUfSBpcMQCcZNKRuI0Xqww==", "wraps": ["wzI3Db4eCCYPyiTAtikjuRg6rIYfRYzaJaGe2h0no9MepZfS66bYHnNr5VhV11AU4VynhIqmO2SobkpH", "QEMSVpcAI7P+uvTMcxlduU6TYRfEz/ter7uzU4eNj7ZYB/Fyh3A74jiCbg0qkXM4AFLwGKDzNruAQh2X"]}], "sealed": ["BcFXhoq0RPo2Rm7BA7DXLdZYioZ9kPZZUvY0UNSeojau8bt7yP/y85Di5CIQFLJ7BK9lixp2rv1Bremf9mfOdkCh4F8xSmGp8oLVaQpmkmWmrhlHyUGems+JW59034kbsP1CJOj1jFNIAmuvBUnRz/7IXDuN4OuCP+yOn0K0HBC/drBo4QjCE6M6/HJWQ0Qx6XZYKpxAa7Ue3H+N34jY2nJB3LSDKbA2SSLPk3HmDaCwCvVfj6ppkW1drremnIEbNGVVwR5MHDfZbDReGL74N2K+SrIW8mJ9u8uX5cZhYhhxfvmrhEkCAr5Tvym8uFtrf5t70Y4shGFaeNETX6q702gRBH5p/8jxvIF1L7HmDINlacWuXGUH4CSZZ9X81b6F2kFmRtQ+9rVbzusALVbig2oJ8xbr3sgn6atErvWLvSpFMOaJi4u7af4s6cbUaxMndHTw7Y9SS5CPdsaGSm1pNlM1jDfawQOzIrQ5C+KnW1Eg/RSmxmj/Rq0voNdUtYP0RsuASswchN+SXl54CB68p2yWW4LvzLA4GB/IdTZli0gCr8CYnRwYrNy8oeNe0O4JJtQEk+M2b//cdlNfZsr9dVZaQ9zIeAj+a2XY/+NioZ1beTjS9xb0i7kle+ZmcLDJtp2BNv2fnIGRqPwzuwfH7+NQChvpvOWSw3hel+Uw1X5gGmrTrLo1hOhpfmXBE2HZZDUAuzIABEvvXsQwmC4aa0nNcwK68irBhgI=", "1K3J5jTRnzhiBN9txxTew3HyTS6fAT9OmQKvoH3PiGjyWku+PU0jaCeffc4Fk/IDorL7pFsZntJUJKmHb9GIbioxx2l2WqV2F+f9QJVupRtjJtQmN8glQrDW4TGKVc3qUL2O1DR/BHi0FeU9RwzxZ6q7I+Vz5t2j7kYuV8fWjqxF7CVLGkcooqZ/yl9T2RVPJgZDpuUKIoC9ig09OguRLUID/PJrOgFTz+WMDsDrpJ86LcRDoI4i/fUySEuCDqqc1yhCYckoyxq4SsqiT/kUK0k2SQoDRgFgTKeo/ni9ZYJViUvU/gn6Jbj/Qk8RkcnGJU3NlavaFvT7qDkDJhkcWDqqbgoHHY7yWrUNecyUApknoYJLOl7KesZZ1KOj63BCNJAj78fSGyKWD1nFFvTL0VgH8xhvIDlx9SMwBUyP8/wYEZSLx0LMW6L0Qn5arao0l5Ms0nsrKVXsOmfEdpuH+8M0TNUnNCcXfOHJCEzDMVhQdbmOvkSDgBl6Yj6HZF6YE2Eod8o+/jwpVFtzabWehc2Czq6uVq/7+ixMa/cOdE4R53Bc9baXb0trnZ6feUe+UdSfJ2dozH7B27LfVxVD9oPSWf7x5wTxGafTTNatMiDFUoy9APQp9w9zqgMIzpwx+fsx9gPul65VzQY1nFZCbQv9QBWlpswabrVqLTEqYFY2yYcgrxwHxtWdkj2rCCH2w5j0MpoV40wP9Nq+jQ==", "yUw2BnHBlyeREYdZLIJhWc8tz7p6pZNf1EVR9hgGge0KLzQcrpTyp8nNjC8VnN0wUOZKDSIuuJjSkIon7D1j159BxDvVEqd4oXiQU5+mUQlRDTe98P1xvqJRMNKUJhNGAxYd9dLMrz18hRCA2H8XW+30as71YxJjzsA+RC1Hfhxee/PDl0jNfqWeWtGrc6AarXY1IluhsXAK2J3bVXw0yDMkIyA98dHJDPbRkEkFp+6jTAjvyJKZVL29NiPaF66TumKp3qIBnN8yH4u7pw0sxXmCr7WjpHHNRJMe42b7MOpAUHdVLJecFFZ4iXWSKk2MCsOcEXrdRvi264DzU1xRGoRaWzup3P6GDDoqcPkdN/tlwEF7dGHaAZWVgvRqJWvXn1ZrwHNfcRTiMAzTmA/025ko9rU8TKm8SUCKV2wVNXJT4Ixk7n/ZGioJCtcPcVM8eF12nQ1mlmeyQMZQl9j/VIk/yVvylHlbHrrYB3Uwtnu9Y3ZgGpSKUAvYyod15hCff/wUJhR1toZKS4aAsfqAEcX189r6H+jqVqs3wVI5r3rm6+2PaNx5TEkgW1I5X9eAthds8LR+5n5P+J6Xa+PfTyq3PyOFEMLlbeXQv225crk0F6ixmG0KPPqQycvWv4U+xu6U6Vz7uxT1ZCrO2+SVULKlZvhhonUiQ7HGDu5QQIwOdC6Y2uhyxCTQrV1KCSVXBMHqpIRWd7JoY5edxnRMU6QwisL9AhWVYoDNnsNj6J9zuEqgXever593a+tOTIQeiorZSOqcMYG0UW8V6wzTeIrYmnvT1XclGwoD2jDXDPaQS92hOA==", "6ZVHGWrsYtbj2o+lw4ddfBptOlj2rYoay/6j0F+/bOylHVGbnUxuCOo8aVQwZv+vPHoVnwybzYqZii41kG+RB4iNMAKynPk9SFZiDj0X/Ig8dcgaNPh98mChLTM+SjGdpIJef8J41LqI5rQ5Bvq5+3wTywnNfaHDNW4C0zSc/vXii0FCVhqSHam2x0IsTBkn5Uin2dC4v0ybvemcZeCNg8aT1reZ/8nFzkQBS5GtPhrBrncixe9S1dtsPQM65qjMVtfw0VjRdyO4uU4usoy2bLtKP1pgSpbe0hfgR88Dz/6ffWGWVE5wbj1Ih8z4UwdoDPQa0DojE/9PP1a9PYj8fsAf5r5dDmSS5RCF5MaPTmXq/drqJf4Rh3ZU6g9rpU4LnrosgZknjsraAxxJk0X3XQ+s7bdSsdS/HAIrJr+wGV8srqU86UDw6wWjjx206fliq+woTV0LJUpUP3PqBBhSE9gv1YUN2P5AcAwDprnUDWHP++Xv++g/oKRNpHF6ZA7u3sEt3cICJkm0+0/kEUsZ7gk1KKOa02aHyXZjEtZkqt5Y1pcYKlhGwCsVvt0+jR82ZxryBw74TRAs5rvBO764rdrVvBGHu9y9QRCCe/Gn5+FOdGi7Dr8FCdPobH+cGB7oSkxeNbWpSYO1/suuAfQlDbhYl0cQMAPISfN3pxH8Oulyc/9ZwfMq7y3JKifBS5Q3tOCiTPc2p1P1WxN5U09O3of1MkP17sioqCdnGaQrxlR3Vm5pcB4QX7tM4SpQLwC3uPRlB1wPo6YYG0pb1IJPFFN5MW/zH2+AALc0s9TlI3sdmwX4A5rnondcFnOvtjqL7C3E", "egh7qMoLf4YwUmyMrGZO3ihSFx1SnU768IqONGl4CBw/LNgj6tXtz2F6ySL4rzIflhpiyqNF02miduSO7ORf2xN5ozFWjYe6vjPKJoTCbKEIlorUOb+beeiOGcWaBBuIMewNEYGOd3sTh3uKq7EqJiD2CWetFNfPMrM26x8EtFytro/dVRd9QSw8EJiXU+7HCOJyKvcok+LosxmiXITmvGqrgVKXtfSVBrI1KBn+y8xZ6SszI5V9oa/QkZbPeU3I6sqFb4PTL3po/6Py+elKL3KYxEcXzNvY77ap9ASOu+Z36hHcP6qLmGmV7zcgf2gDiCt+L9tUU1aoc6+T24aShx/Fj9qRGMq9v1pO+huUTojWB387OAkB3PYIfTOrUcvg1UXTdcfoVhlziNnUZyFte7RAcZcRdFYtKlfYayS7/u4dvk2X0gTZTF221jCdXBCGk2f+UTf79rCp/e2gexhJfqmo5VQ6STl/V1Ine5aBBiPu7+rpNw+xgPASRd1qqhcqFxKKAUOjAxBmZFFlt/Josz6dx+DBZEwaf6oiYe6l2EQIJMSbqbwRe73HfqkabU0bAhTkIMXxdTrM7cSg/SYnG5Z4e/b9XwhGA8JW9nAf4JFOWHKf"]};
+const DATA = {"iter": 300000, "count": 5, "start": {"titel": "Startfreigabe", "untertitel": "Ouvertüre für Flügel und Funkgerät", "text": ["Bevor im Saal das Licht ausgeht, rollt draußen noch ein Flieger an den Start.", "Ohne Kennung gibt der Turm keine Startfreigabe. Auch dir nicht."], "frage": "Welches Kennzeichen trägt dein Segelflieger?", "platzhalter": "Kennzeichen", "tipp": "Es beginnt mit D, wie bei jedem deutschen Luftfahrzeug. Danach kommt eine Jahreszahl."}, "stages": [{"salt": "5DSxBILhdFGVvTJQKfpj+A==", "wraps": ["YUhFgDmLU/apvHwiWl54P+hJtg6Twdk1Fc9SPmq7BltuRJ9tchh6kKnmA17LtevZtF5GOEw6yuMh6z27", "HzEx1DiCNw5vfhSp6y3Y5iQg87XreuXY9PTPKd6JLGZBMRDtyKfPVNdCzFQuvj+H6RBDyNbzfpsb+WmJ"]}, {"salt": "cUsJ+rmabBV/j+zOa0UzSA==", "wraps": ["/kTBPX+AoYJFHzzRPp5o00F4ox04tAl0rpzKyXBILrckX93OTtTtYsoSvnM9AChxUitCVGn7TlPMe10+", "hFlc5d3crWc55sAm3V8YKyjjaOenp74XwhW70BoDS9bR6ltvmoLN1/QKUSJ0//Z2gT0OAT/dMa+7ADgJ", "WgwFUy+2FRYpAYrbPH/jS+ysfX8WxV/TuTS9TKFY59xF5bYHS+aejKSnRtLxqoGVXByiNZMU/QMSuVAz"]}, {"salt": "wnX87VANi2DDbEe32doqbw==", "wraps": ["PNtxHnThLLPOnB/tnWUIm3n5QufRWs2EGD+ix4WAuS9Gb5QyzGblS049ixECxivFAgVK4ur9Ol7pIbZd"]}, {"salt": "ZV3sffsfytI0sVBryg9s2A==", "wraps": ["kCEiRlP1sVK8C6uDWC+fePbICpDxhEzDhWo2+VZDGTkTn9POOUwak32orErrxixCBeulaiz9UP3HVmnx"]}, {"salt": "XqLvKspOiZ1MO99hMELpKA==", "wraps": ["4qxerEy9yKYeu3vdxYQF6WytvDLVLax3XkYw6n7lEI5c7KE9EllxcPyNWZ/A8wwdHziN9Cx8U4tedbFY", "RqdWlhNE6NJAOXn7SX9BtCOzSz1/xZ0MCzFmJinCCiizg9y80D8uGE0KC8NMkxb3M93fe+90E3tjhHKd"]}], "sealed": ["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"]};
 const LABELS = ["Ouvertüre","I. Satz","II. Satz","III. Satz","Finale"];
 const STORE = "programmheft-v1";
 const $ = (s, r = document) => r.querySelector(s);
@@ -141,11 +156,13 @@ function renderProg(cur){
     ol.append(li);
   }
 }
-function renderSlots(fresh){
+function renderSlots(fresh, reveal){
   const box = $("#slots"); box.textContent = "";
+  $("#fraglbl").textContent = reveal ? "Die Töne verraten dir" : "Gesammelte Töne";
   for (let i = 0; i < DATA.count; i++){
     const f = S.frags[i];
-    const d = el("div", "slot" + (f ? " on" : "") + (fresh && i === S.frags.length-1 ? " new" : ""), f || "");
+    const d = el("div", "slot" + (f ? " on" : "") + (reveal ? " flip" : fresh && i === S.frags.length-1 ? " new" : ""), f ? (reveal ? f : "♪") : "");
+    if (reveal) d.style.animationDelay = (0.2 + i*0.22) + "s";
     box.append(d);
   }
 }
@@ -165,7 +182,7 @@ function intro(){
     c.append(el("div","sub","fünf Sätze · ein Geheimwort"));
     const t = el("div","text");
     t.append(el("p",null,"Lieber Luis, willkommen im Konzertsaal. Jeder Satz dieses Programms stellt dir eine Frage, und manche davon kannst nur du beantworten."));
-    t.append(el("p",null,"Für jede richtige Antwort bekommst du ein Stück eines Geheimworts. Am Ende hältst du den Schlüssel zu deinem Weihnachtsgeschenk in der Hand."));
+    t.append(el("p",null,"Für jede richtige Antwort bekommst du einen Ton. Erst im Finale verraten dir die fünf Töne ein Geheimwort, und damit hältst du den Schlüssel zu deinem Weihnachtsgeschenk in der Hand."));
     c.append(t);
     const a = el("div","actions"); const b = el("button","btn","Konzert beginnen");
     b.onclick = () => { S.started = true; save(); show(); };
@@ -194,7 +211,16 @@ function staffSVG(notes){
   return svg;
 }
 let AC;
+const SAMPLES = {};
+function loadSamples(notes){ notes.forEach(nm => { if (!SAMPLES[nm]) { const a = new Audio("sounds/piano-" + nm + ".mp3"); a.preload = "auto"; SAMPLES[nm] = a; } }); }
 function playNotes(notes){
+  let ok = true;
+  notes.forEach((nm, i) => setTimeout(() => {
+    const a = SAMPLES[nm]; if (!a || !ok) return;
+    try { const c = a.cloneNode(); c.volume = 0.9; c.play().catch(() => { if (i === 0) { ok = false; synthNotes(notes); } }); } catch(e){ if (i === 0) { ok = false; synthNotes(notes); } }
+  }, i*800));
+}
+function synthNotes(notes){
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -214,7 +240,7 @@ function playNotes(notes){
 }
 
 const WRONG = ["Das war ein falscher Ton.","Fast. Stimm nochmal nach.","Der Dirigent schüttelt sanft den Kopf.","Noch nicht ganz, versuch es nochmal."];
-let wrongCount = 0;
+let wrongCount = 0, showHint = () => {};
 
 function station(content, fresh){
   S.titles[S.n] = content.titel;
@@ -230,12 +256,13 @@ function station(content, fresh){
       if (v.typ === "rebus") {
         const r = el("div","rebus"); v.zeichen.forEach(z => r.append(el("span", /^[+=?]$/.test(z) ? "op" : "", z))); box.append(r);
       } else if (v.typ === "noten") {
-        box.append(staffSVG(v.noten));
+        box.append(staffSVG(v.noten)); loadSamples(v.noten);
         const p = el("button","play","▶ Anhören"); p.type = "button"; p.onclick = () => playNotes(v.noten); box.append(p);
       }
       c.append(box);
     }
     c.append(el("p","frage",content.frage));
+    let tries = 0; showHint = () => {};
     const f = el("form","ans"); f.autocomplete = "off";
     const inp = el("input"); inp.type = "text"; inp.placeholder = content.platzhalter || "Antwort";
     inp.setAttribute("autocapitalize","none"); inp.setAttribute("autocorrect","off"); inp.spellcheck = false; inp.setAttribute("aria-label","Antwort");
@@ -244,8 +271,8 @@ function station(content, fresh){
     const msg = el("div","msg"); msg.setAttribute("role","status"); c.append(msg);
     if (content.tipp) {
       const hb = el("div","hintbox"), hl = el("button","link","Tipp anzeigen"), hp = el("p","hint",content.tipp);
-      hl.type = "button"; hp.hidden = true; hl.onclick = () => { hp.hidden = false; hl.remove(); };
-      hb.append(hl, hp); c.append(hb);
+      hl.type = "button"; hp.hidden = true; hl.hidden = true; hl.onclick = () => { hp.hidden = false; hl.remove(); };
+      hb.append(hl, hp); c.append(hb); showHint = () => { hl.hidden = false; };
     }
     f.onsubmit = async ev => {
       ev.preventDefault();
@@ -258,6 +285,7 @@ function station(content, fresh){
         setTimeout(show, 650, true);
       } else {
         btn.disabled = false; msg.textContent = WRONG[wrongCount++ % WRONG.length];
+        if (++tries >= 2) showHint();
         f.classList.remove("err"); void f.offsetWidth; f.classList.add("err"); inp.select();
       }
     };
@@ -273,11 +301,17 @@ async function tryAnswer(w){
 }
 
 function finale(content, fresh){
-  renderProg(); renderSlots(fresh);
+  renderProg(); renderSlots(false, true);
   swap(c => {
     c.append(el("div","satz",content.titel || "Zugabe"));
     c.append(el("h2",null,"Standing Ovations"));
     const t = el("div","text"); (content.text||[]).forEach(p => t.append(el("p",null,p))); c.append(t);
+    if (content.brief) {
+      const b = el("div","brief");
+      content.brief.forEach(p => b.append(el("p",null,p)));
+      if (content.gruss) b.append(el("p","gruss",content.gruss));
+      c.append(b);
+    }
     c.append(el("div","sub","Dein Geheimwort"));
     const w = el("div","word"); [...content.wort].forEach((ch, i) => { const s = el("span",null,ch); s.style.animationDelay = (0.25 + i*0.09)+"s"; w.append(s); });
     c.append(w);

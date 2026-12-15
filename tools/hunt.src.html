@@ -10,6 +10,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>♪ Programmheft</title>
+<meta name="description" content="Eine Einladung zum Weihnachtskonzert.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="♪ Programmheft · Weihnachtskonzert">
+<meta property="og:description" content="Eine Einladung zum Weihnachtskonzert. Fünf Sätze, ein Geheimwort.">
+<meta property="og:image" content="https://adricxt.github.io/programmheft/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://adricxt.github.io/programmheft/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2306221f' stroke='%23c4a15a' stroke-width='2'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23e3c98d'%3E%E2%99%AA%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#06221f;--bg2:#0f4a42;--gold:#c4a15a;--gold-l:#e3c98d;--cream:#f3e6c4;--rose:#f2c4d2;--sans:-apple-system,system-ui,"Segoe UI",sans-serif;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
@@ -75,12 +85,17 @@ form.ans input:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(227,20
 .slot{min-width:46px;height:42px;padding:0 8px;border-radius:10px;border:1px dashed rgba(196,161,90,.4);display:grid;place-items:center;font:500 22px var(--serif);color:var(--cream)}
 .slot.on{border-style:solid;border-color:var(--gold);background:rgba(196,161,90,.12);box-shadow:0 0 16px rgba(227,201,141,.18)}
 .slot.new{animation:pop .9s}
+.slot.flip{animation:flip .7s both}
+@keyframes flip{0%{transform:rotateY(90deg);opacity:.2}100%{transform:none;opacity:1}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 
 .word{margin:18px 0 6px;text-align:center;font:500 clamp(34px,10vw,52px)/1.1 var(--serif);color:#f3e2b3;letter-spacing:.04em;text-shadow:0 0 24px rgba(227,201,141,.4);word-break:break-all}
 .word span{display:inline-block;opacity:0;transform:translateY(12px);animation:rise .6s forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.brief{margin:18px 0 20px;padding:20px 20px 14px;border-radius:14px;background:linear-gradient(180deg,#f6ecd2,#eadbb4);color:#2a2414;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:rotate(-.6deg)}
+.brief p{margin:0 0 10px;font-size:19px;line-height:1.45;font-style:italic}
+.brief .gruss{text-align:right;font-style:normal;font-weight:600;margin-top:4px}
 .note{text-align:center;font-style:italic;font-size:17px;opacity:.8;margin-top:16px;line-height:1.4}
 .intro p{text-align:center}
 footer{text-align:center;margin-top:24px}
@@ -98,7 +113,7 @@ footer{text-align:center;margin-top:24px}
   </header>
   <ol class="prog" id="prog"></ol>
   <section class="card" id="card" aria-live="polite"></section>
-  <div class="frags" id="frags"><div class="lbl">Fragmente des Geheimworts</div><div class="slots" id="slots"></div></div>
+  <div class="frags" id="frags"><div class="lbl" id="fraglbl">Gesammelte Töne</div><div class="slots" id="slots"></div></div>
   <footer><button class="link" id="reset" type="button">Von vorn beginnen</button></footer>
 </main>
 <script>
@@ -141,11 +156,13 @@ function renderProg(cur){
     ol.append(li);
   }
 }
-function renderSlots(fresh){
+function renderSlots(fresh, reveal){
   const box = $("#slots"); box.textContent = "";
+  $("#fraglbl").textContent = reveal ? "Die Töne verraten dir" : "Gesammelte Töne";
   for (let i = 0; i < DATA.count; i++){
     const f = S.frags[i];
-    const d = el("div", "slot" + (f ? " on" : "") + (fresh && i === S.frags.length-1 ? " new" : ""), f || "");
+    const d = el("div", "slot" + (f ? " on" : "") + (reveal ? " flip" : fresh && i === S.frags.length-1 ? " new" : ""), f ? (reveal ? f : "♪") : "");
+    if (reveal) d.style.animationDelay = (0.2 + i*0.22) + "s";
     box.append(d);
   }
 }
@@ -165,7 +182,7 @@ function intro(){
     c.append(el("div","sub","fünf Sätze · ein Geheimwort"));
     const t = el("div","text");
     t.append(el("p",null,"Lieber Luis, willkommen im Konzertsaal. Jeder Satz dieses Programms stellt dir eine Frage, und manche davon kannst nur du beantworten."));
-    t.append(el("p",null,"Für jede richtige Antwort bekommst du ein Stück eines Geheimworts. Am Ende hältst du den Schlüssel zu deinem Weihnachtsgeschenk in der Hand."));
+    t.append(el("p",null,"Für jede richtige Antwort bekommst du einen Ton. Erst im Finale verraten dir die fünf Töne ein Geheimwort, und damit hältst du den Schlüssel zu deinem Weihnachtsgeschenk in der Hand."));
     c.append(t);
     const a = el("div","actions"); const b = el("button","btn","Konzert beginnen");
     b.onclick = () => { S.started = true; save(); show(); };
@@ -194,7 +211,16 @@ function staffSVG(notes){
   return svg;
 }
 let AC;
+const SAMPLES = {};
+function loadSamples(notes){ notes.forEach(nm => { if (!SAMPLES[nm]) { const a = new Audio("sounds/piano-" + nm + ".mp3"); a.preload = "auto"; SAMPLES[nm] = a; } }); }
 function playNotes(notes){
+  let ok = true;
+  notes.forEach((nm, i) => setTimeout(() => {
+    const a = SAMPLES[nm]; if (!a || !ok) return;
+    try { const c = a.cloneNode(); c.volume = 0.9; c.play().catch(() => { if (i === 0) { ok = false; synthNotes(notes); } }); } catch(e){ if (i === 0) { ok = false; synthNotes(notes); } }
+  }, i*800));
+}
+function synthNotes(notes){
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -214,7 +240,7 @@ function playNotes(notes){
 }
 
 const WRONG = ["Das war ein falscher Ton.","Fast. Stimm nochmal nach.","Der Dirigent schüttelt sanft den Kopf.","Noch nicht ganz, versuch es nochmal."];
-let wrongCount = 0;
+let wrongCount = 0, showHint = () => {};
 
 function station(content, fresh){
   S.titles[S.n] = content.titel;
@@ -230,12 +256,13 @@ function station(content, fresh){
       if (v.typ === "rebus") {
         const r = el("div","rebus"); v.zeichen.forEach(z => r.append(el("span", /^[+=?]$/.test(z) ? "op" : "", z))); box.append(r);
       } else if (v.typ === "noten") {
-        box.append(staffSVG(v.noten));
+        box.append(staffSVG(v.noten)); loadSamples(v.noten);
         const p = el("button","play","▶ Anhören"); p.type = "button"; p.onclick = () => playNotes(v.noten); box.append(p);
       }
       c.append(box);
     }
     c.append(el("p","frage",content.frage));
+    let tries = 0; showHint = () => {};
     const f = el("form","ans"); f.autocomplete = "off";
     const inp = el("input"); inp.type = "text"; inp.placeholder = content.platzhalter || "Antwort";
     inp.setAttribute("autocapitalize","none"); inp.setAttribute("autocorrect","off"); inp.spellcheck = false; inp.setAttribute("aria-label","Antwort");
@@ -244,8 +271,8 @@ function station(content, fresh){
     const msg = el("div","msg"); msg.setAttribute("role","status"); c.append(msg);
     if (content.tipp) {
       const hb = el("div","hintbox"), hl = el("button","link","Tipp anzeigen"), hp = el("p","hint",content.tipp);
-      hl.type = "button"; hp.hidden = true; hl.onclick = () => { hp.hidden = false; hl.remove(); };
-      hb.append(hl, hp); c.append(hb);
+      hl.type = "button"; hp.hidden = true; hl.hidden = true; hl.onclick = () => { hp.hidden = false; hl.remove(); };
+      hb.append(hl, hp); c.append(hb); showHint = () => { hl.hidden = false; };
     }
     f.onsubmit = async ev => {
       ev.preventDefault();
@@ -258,6 +285,7 @@ function station(content, fresh){
         setTimeout(show, 650, true);
       } else {
         btn.disabled = false; msg.textContent = WRONG[wrongCount++ % WRONG.length];
+        if (++tries >= 2) showHint();
         f.classList.remove("err"); void f.offsetWidth; f.classList.add("err"); inp.select();
       }
     };
@@ -273,11 +301,17 @@ async function tryAnswer(w){
 }
 
 function finale(content, fresh){
-  renderProg(); renderSlots(fresh);
+  renderProg(); renderSlots(false, true);
   swap(c => {
     c.append(el("div","satz",content.titel || "Zugabe"));
     c.append(el("h2",null,"Standing Ovations"));
     const t = el("div","text"); (content.text||[]).forEach(p => t.append(el("p",null,p))); c.append(t);
+    if (content.brief) {
+      const b = el("div","brief");
+      content.brief.forEach(p => b.append(el("p",null,p)));
+      if (content.gruss) b.append(el("p","gruss",content.gruss));
+      c.append(b);
+    }
     c.append(el("div","sub","Dein Geheimwort"));
     const w = el("div","word"); [...content.wort].forEach((ch, i) => { const s = el("span",null,ch); s.style.animationDelay = (0.25 + i*0.09)+"s"; w.append(s); });
     c.append(w);
