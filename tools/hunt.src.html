@@ -316,10 +316,30 @@ function finale(content, fresh){
     const w = el("div","word"); [...content.wort].forEach((ch, i) => { const s = el("span",null,ch); s.style.animationDelay = (0.25 + i*0.09)+"s"; w.append(s); });
     c.append(w);
     const a = el("div","actions");
-    const cp = el("button","play","Wort kopieren"); cp.type = "button";
-    cp.onclick = async () => { try { await navigator.clipboard.writeText(content.wort); cp.textContent = "Kopiert ✓"; } catch(e){ cp.textContent = "Bitte abschreiben ✍"; } };
-    a.append(cp);
-    if (content.link) { const l = el("a","btn",content.linktext || "Weiter"); l.href = content.link; l.rel = "noreferrer"; a.append(l); }
+    if (content.link) {
+      const go = el("button","btn","Wort kopieren & zum Konzertsaal"); go.type = "button";
+      const hint = el("div","msg");
+      let copied = false;
+      go.onclick = async () => {
+        if (!copied) {
+          try { await navigator.clipboard.writeText(content.wort); copied = true; }
+          catch(e) {
+            /* Fallback für Browser ohne Clipboard-API */
+            try { const t = document.createElement("textarea"); t.value = content.wort; t.setAttribute("readonly",""); t.style.position = "fixed"; t.style.opacity = "0";
+              document.body.append(t); t.select(); copied = document.execCommand("copy"); t.remove(); } catch(e2){}
+          }
+          if (!copied) { copied = true; hint.textContent = "Kopieren ging leider nicht. Merk dir das Wort und tipp nochmal auf den Knopf."; go.textContent = "Zum Konzertsaal"; return; }
+          go.textContent = "Kopiert ✓ Der Vorhang öffnet sich …";
+        }
+        go.disabled = true;
+        setTimeout(() => { location.href = content.link; }, 700);
+      };
+      a.append(go, hint);
+    } else {
+      const cp = el("button","play","Wort kopieren"); cp.type = "button";
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(content.wort); cp.textContent = "Kopiert ✓"; } catch(e){ cp.textContent = "Bitte abschreiben ✍"; } };
+      a.append(cp);
+    }
     c.append(a);
     if (content.nachsatz) c.append(el("p","note",content.nachsatz));
   });
